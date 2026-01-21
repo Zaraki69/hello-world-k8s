@@ -1,0 +1,47 @@
+
+# Namespace
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demo
+---
+# Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hello-world
+  namespace: demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hello-world
+  template:
+    metadata:
+      labels:
+        app: hello-world
+    spec:
+      # UNCOMMENT the next lines if your Docker Hub repo is PRIVATE
+      # imagePullSecrets:
+      #   - name: dockerhub-cred
+      containers:
+        - name: web
+          image: <DOCKERHUB_USERNAME>/hello-world:latest
+          imagePullPolicy: Always           # important for ephemeral clusters
+          ports:
+            - containerPort: 80
+---
+# Service (ClusterIP). Use port-forward for access.
+apiVersion: v1
+kind: Service
+metadata:
+  name: hello-world
+  namespace: demo
+spec:
+  type: ClusterIP
+  selector:
+    app: hello-world
+  ports:
+    - port: 80
+      targetPort: 80
+``
